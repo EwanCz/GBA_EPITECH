@@ -22,6 +22,7 @@ func (registry *CommandRegistry) Register(command Command) error {
 }
 
 func (registry *CommandRegistry) Execute(command string, parameter parser.Params) {
+
 	for i := range registry.commands {
 		if registry.commands[i].name == command {
 			registry.commands[i].Exec(parameter)

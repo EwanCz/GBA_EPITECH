@@ -1,26 +1,35 @@
 package main
 
 import (
+	"fmt"
 	"os"
 
 	"cartridge/command"
+	"cartridge/hdr"
 	"cartridge/parser"
 )
 
-func CreateCartridge() command.Command {
+func CreateCartridge() (command.Command, error) {
 
 	cmd := command.MakeCommand("cartridge", "Cartridge SDK CLI entry", []command.Option{}, nil)
 
-	return cmd
+	factories := []command.SubFactory{
+		hdr.MakeHdr,
+	}
+	if err := cmd.AddSubsFromFactory(factories); err != nil {
+		return cmd, err
+	}
+
+	return cmd, nil
 }
 
 func main() {
 	args := os.Args[1:]
-	params, err := parser.Parse(args)
-	cmd := CreateCartridge()
+	cmd, err := CreateCartridge()
 	if err != nil {
-		cmd.Help()
+		fmt.Println(err)
 		return
 	}
+	params := parser.Parse(args)
 	cmd.Exec(params)
 }

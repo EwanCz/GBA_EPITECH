@@ -1,7 +1,6 @@
 package parser
 
 import (
-	"errors"
 	"strings"
 )
 
@@ -11,7 +10,7 @@ type Params struct {
 	Args    []string
 }
 
-func Parse(args []string) (input Params, err error) {
+func Parse(args []string) Params {
 	args_len := len(args)
 	ui := Params{}
 	i := 0
@@ -21,12 +20,12 @@ func Parse(args []string) (input Params, err error) {
 	}
 
 	if i == args_len {
-		return input, errors.New("missing parameters")
+		return ui
 	}
 	ui.Command = args[i]
+	i++
 	for ; i < args_len; i++ {
 		ui.Args = append(ui.Args, args[i])
 	}
-	return ui, nil
-
+	return ui
 }

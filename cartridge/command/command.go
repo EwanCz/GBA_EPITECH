@@ -8,6 +8,8 @@ import (
 
 type Executer func(options []string, args []string)
 
+type SubFactory func() (Command, error)
+
 type Option struct {
 	Name        string
 	Description string
@@ -54,6 +56,21 @@ func (cmd *Command) AddSub(command Command) error {
 	return cmd.subCommands.Register(command)
 }
 
+func (cmd *Command) AddSubsFromFactory(subs []SubFactory) error {
+	for _, make := range subs {
+		sub, err := make()
+		if err != nil {
+			return err
+		}
+
+		if err := cmd.AddSub(sub); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (cmd *Command) Exec(params parser.Params) {
 	for i := 0; i < len(params.Options); i++ {
 		if params.Options[i] == "--help" {
@@ -71,10 +88,5 @@ func (cmd *Command) Exec(params parser.Params) {
 		return
 	}
 	// launch subCommand
-	subParams, err := parser.Parse(params.Args)
-	if err != nil {
-		cmd.Help()
-		return
-	}
-	cmd.subCommands.Execute(params.Command, subParams)
+	cmd.subCommands.Execute(params.Command, parser.Parse(params.Args))
 }
