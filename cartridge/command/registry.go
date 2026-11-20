@@ -21,14 +21,14 @@ func (registry *CommandRegistry) Register(command Command) error {
 	return nil
 }
 
-func (registry *CommandRegistry) Execute(command string, parameter parser.Params) {
+func (registry *CommandRegistry) Execute(command string, parameter parser.Params) error {
 
 	for i := range registry.commands {
 		if registry.commands[i].name == command {
-			registry.commands[i].Exec(parameter)
-			break
+			return registry.commands[i].Exec(parameter)
 		}
 	}
+	return nil
 }
 
 func (registry *CommandRegistry) GetAll() iter.Seq[Command] {

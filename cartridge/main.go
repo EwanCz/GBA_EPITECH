@@ -31,5 +31,9 @@ func main() {
 		return
 	}
 	params := parser.Parse(args)
-	cmd.Exec(params)
+	err = cmd.Exec(params)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 }

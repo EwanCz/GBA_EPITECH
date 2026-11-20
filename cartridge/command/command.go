@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-type Executer func(options []string, args []string)
+type Executer func(options []string, args []string) error
 
 type SubFactory func() (Command, error)
 
@@ -44,11 +44,13 @@ func (cmd *Command) Help() {
 	}
 	sb.WriteString("\n")
 
-	sb.WriteString("Command:\n")
-	for sub := range cmd.subCommands.GetAll() {
-		fmt.Fprintf(&sb, "\t%s:  %s\n", sub.name, sub.description)
+	if len(cmd.subCommands.commands) != 0 {
+		sb.WriteString("Command:\n")
+		for sub := range cmd.subCommands.GetAll() {
+			fmt.Fprintf(&sb, "\t%s:  %s\n", sub.name, sub.description)
+		}
+		sb.WriteString("\n")
 	}
-	sb.WriteString("\n")
 
 	fmt.Println(sb.String())
 }
@@ -72,22 +74,22 @@ func (cmd *Command) AddSubsFromFactory(subs []SubFactory) error {
 	return nil
 }
 
-func (cmd *Command) Exec(params parser.Params) {
+func (cmd *Command) Exec(params parser.Params) error {
 	for i := 0; i < len(params.Options); i++ {
 		if params.Options[i] == "--help" {
 			cmd.Help()
-			return
+			return nil
 		}
 	}
 	// Try Exec Current
-	if params.Command == "" {
-		if len(cmd.subCommands.commands) == 0 && cmd.executor != nil {
-			cmd.executor(params.Options, params.Args)
-		} else {
-			cmd.Help()
-		}
-		return
+	if cmd.executor != nil {
+		fmt.Println(cmd.name)
+		fmt.Println(params)
+		return cmd.executor(params.Options, params.Args)
 	}
-	// launch subCommand
-	cmd.subCommands.Execute(params.Command, parser.Parse(params.Args))
+	if params.Args[0] == "" {
+		cmd.Help()
+		return nil
+	}
+	return cmd.subCommands.Execute(params.Args[0], parser.Parse(params.Args[1:]))
 }
