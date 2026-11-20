@@ -3,7 +3,7 @@ package command
 import (
 	"cartridge/parser"
 	"fmt"
-	"slices"
+	"strings"
 )
 
 type Executer func(options []string, args []string)
@@ -34,22 +34,23 @@ func MakeCommand(name string,
 }
 
 func (cmd *Command) Help() {
-	help := fmt.Sprintf("%s\n    %s\n\n", cmd.name, cmd.description)
+	var sb strings.Builder
 
-	help += "Options:\n"
-	for option := range slices.Values(cmd.options) {
-		help += "\t" + option.Name + "  " + option.Description + "\n"
+	fmt.Fprintf(&sb, "%s\n    %s\n\n", cmd.name, cmd.description)
+
+	sb.WriteString("Options:\n")
+	for _, option := range cmd.options {
+		fmt.Fprintf(&sb, "\t%s:  %s\n", option.Name, option.Description)
 	}
-	help += "\n"
+	sb.WriteString("\n")
 
-	help += "Command:\n"
-	for cmd := range cmd.subCommands.GetAll() {
-		help += "\t" + cmd.name + "  " + cmd.description + "\n"
+	sb.WriteString("Command:\n")
+	for sub := range cmd.subCommands.GetAll() {
+		fmt.Fprintf(&sb, "\t%s:  %s\n", sub.name, sub.description)
 	}
-	help += "\n"
+	sb.WriteString("\n")
 
-	fmt.Println(help)
-
+	fmt.Println(sb.String())
 }
 
 func (cmd *Command) AddSub(command Command) error {
