@@ -27,7 +27,7 @@ var languages map[byte]string = map[byte]string{
 	'I': "Italian",
 }
 
-func Make(code []byte) GameCode {
+func MakeGameCode(code []byte) GameCode {
 	gc := GameCode{Code: "", Date: ""}
 
 	for _, value := range code {
