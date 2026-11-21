@@ -2,6 +2,7 @@ package hdr
 
 import (
 	"cartridge/command"
+	"cartridge/hdr/code"
 	"cartridge/hdr/logo"
 	"cartridge/hdr/rom"
 	"errors"
@@ -27,14 +28,10 @@ func dump(options []string, args []string) error {
 		return err
 	}
 	header := Header{}
-	header.rom_entrypoint = rom.MakeEntryPoint(file[0:][:4])
-	header.nintendo_logo = logo.Make(file[4:][:156])
-	for _, value := range file[150:][:20] {
-
-		fmt.Printf("%#x\n", value)
-
-	}
-	header.game_title = string(file[160:][:12])
+	header.rom_entrypoint = rom.MakeEntryPoint(file[0x00:][:4])
+	header.nintendo_logo = logo.Make(file[0x04:][:156])
+	header.game_title = string(file[0xa0:][:12])
+	header.game_code = code.Make(file[0xac:][:4])
 
 	fmt.Println(header.toString())
 	return nil
