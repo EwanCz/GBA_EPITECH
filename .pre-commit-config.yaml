@@ -1,0 +1,23 @@
+repos:
+  - repo: local
+    hooks:
+      - id: go-test
+        name: go test (cartridge)
+        entry: bash -c 'cd cartridge && go test ./...'
+        language: system
+        pass_filenames: false
+        files: ^cartridge/.*\.go$
+
+      - id: go-fmt
+        name: gofmt (cartridge)
+        entry: "bash -c 'cd cartridge && diff=$(gofmt -l .) && [ -z \"$diff\" ] || { echo \"$diff\"; echo \"run gofmt -w .\"; exit 1; }'"
+        language: system
+        pass_filenames: false
+        files: ^cartridge/.*\.go$
+
+      - id: go-lint
+        name: golangci-lint (cartridge)
+        entry: bash -c 'cd cartridge && golangci-lint run ./...'
+        language: system
+        pass_filenames: false
+        files: ^cartridge/.*\.go$
