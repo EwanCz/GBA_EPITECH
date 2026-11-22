@@ -1,7 +1,6 @@
 package command
 
 import (
-	"cartridge/parser"
 	"errors"
 	"iter"
 	"slices"
@@ -14,14 +13,14 @@ type CommandRegistry struct {
 func (registry *CommandRegistry) Register(command Command) error {
 	for i := range registry.commands {
 		if registry.commands[i].name == command.name {
-			return errors.New("Command already exist")
+			return errors.New("Command already exist: ( " + command.name + " )")
 		}
 	}
 	registry.commands = append(registry.commands, command)
 	return nil
 }
 
-func (registry *CommandRegistry) Execute(command string, parameter parser.Params) error {
+func (registry *CommandRegistry) Execute(command string, parameter Params) error {
 
 	for i := range registry.commands {
 		if registry.commands[i].name == command {

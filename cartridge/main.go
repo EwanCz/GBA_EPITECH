@@ -6,7 +6,6 @@ import (
 
 	"cartridge/command"
 	"cartridge/hdr"
-	"cartridge/parser"
 )
 
 func CreateCartridge() (command.Command, error) {
@@ -30,7 +29,7 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-	params := parser.Parse(args)
+	params := command.Parse(args)
 	err = cmd.Exec(params)
 	if err != nil {
 		fmt.Println(err)

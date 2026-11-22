@@ -10,6 +10,7 @@ func MakeHdr() (command.Command, error) {
 
 	subs := []command.Command{
 		makeDump(),
+		makeGen(),
 	}
 
 	for _, sub := range subs {
