@@ -1,5 +1,7 @@
 package code
 
+import "cartridge/hdr/printer"
+
 type MakerCode struct {
 	Code  string
 	Maker string
@@ -16,4 +18,13 @@ func MakeMakerCode(code []byte) MakerCode {
 	mc.Maker = makers[mc.Code]
 	return mc
 
+}
+
+func (m MakerCode) Print(depth int) {
+	subDepth := depth + 1
+
+	printer.PrintHdrGroupName("maker_code", depth)
+
+	printer.PrintHdrString("code", m.Code, subDepth)
+	printer.PrintHdrString("maker", m.Maker, subDepth)
 }

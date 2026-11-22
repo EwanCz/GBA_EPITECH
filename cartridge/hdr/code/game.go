@@ -1,5 +1,7 @@
 package code
 
+import "cartridge/hdr/printer"
+
 type GameCode struct {
 	Code     string
 	Date     string
@@ -37,4 +39,14 @@ func MakeGameCode(code []byte) GameCode {
 	gc.Language = languages[gc.Code[3]]
 
 	return gc
+}
+
+func (g GameCode) Print(depth int) {
+	subDepth := depth + 1
+
+	printer.PrintHdrGroupName("game_code", depth)
+
+	printer.PrintHdrString("code", g.Code, subDepth)
+	printer.PrintHdrString("date", g.Date, subDepth)
+	printer.PrintHdrString("language", g.Language, subDepth)
 }

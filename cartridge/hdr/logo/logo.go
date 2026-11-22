@@ -1,6 +1,9 @@
 package logo
 
-import "fmt"
+import (
+	"cartridge/hdr/printer"
+	"fmt"
+)
 
 const DebugByte = 152      // the rest is for param
 const DebugBitsMask = 0x84 // bit 2 (0x04) | bit 7 (0x80)
@@ -35,4 +38,12 @@ func Make(logoBytes []byte) Logo {
 	nl.Valid = true
 	nl.Debugging = logoBytes[DebugByte]&DebugBitsMask == DebugBitsMask
 	return nl
+}
+
+func (l Logo) Print(depth int) {
+	subDepth := depth + 1
+
+	printer.PrintHdrGroupName("nintendo_logo", depth)
+	printer.PrintHdrBoolean("valid", l.Valid, subDepth)
+	printer.PrintHdrBoolean("debugging", l.Debugging, subDepth)
 }

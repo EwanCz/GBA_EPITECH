@@ -3,44 +3,62 @@ package hdr
 import (
 	"cartridge/hdr/checksum"
 	"cartridge/hdr/code"
+	"cartridge/hdr/fixed"
 	"cartridge/hdr/logo"
+	"cartridge/hdr/rawbyte"
+	"cartridge/hdr/reserved"
 	"cartridge/hdr/rom"
-	"fmt"
-	"strings"
+	"cartridge/hdr/title"
+	"errors"
 )
 
 // Header
 type Header struct {
-	rom_entrypoint rom.EntryPoint // 000h    4     ROM Entry Point
-	nintendo_logo  logo.Logo      // 004h    156   Nintendo Logo
-	game_title     string         // 0A0h    12    Game Title
-	game_code      code.GameCode  // 0ACh    4     Game Code
-	maker_code     code.MakerCode // 0B0h    2     Maker Code
-	fixed_value    bool           // 0B2h    1     Fixed value
-	unit_code      byte           // 0B3h    1     Main unit code
-	device_type    byte           // 0B4h    1     Device type
-	reserved       bool
+	rom_entrypoint rom.EntryPoint    // 000h    4     ROM Entry Point
+	nintendo_logo  logo.Logo         // 004h    156   Nintendo Logo
+	game_title     title.GameTitle   // 0A0h    12    Game Title
+	game_code      code.GameCode     // 0ACh    4     Game Code
+	maker_code     code.MakerCode    // 0B0h    2     Maker Code
+	fixed_value    fixed.FixedValue  // 0B2h    1     Fixed value
+	unit_code      rawbyte.ByteValue // 0B3h    1     Main unit code
+	device_type    rawbyte.ByteValue // 0B4h    1     Device type
+	reserved       reserved.Reserved
 	// 0B5h    7     Reserved Area (should be zero filled)
-	software_version byte              // 0BCh    1     Software version
+	software_version rawbyte.ByteValue // 0BCh    1     Software version
 	checksum         checksum.CheckSum // 0BDh    1     Complement check
 	// 0BEh    2     Reserved Area (should be zero filled)
 }
 
-func (hd *Header) toString() string {
-	var sb strings.Builder
+func (hd *Header) Make(bytes []byte) error {
+	if len(bytes) < int(rom.HeaderSize) {
+		return errors.New("Header to small")
+	}
 
-	fmt.Fprintf(&sb, "entry:\n -> valid: %t\n -> raw: %#x\n -> opcode: %s\n", hd.rom_entrypoint.Valid, hd.rom_entrypoint.Raw, hd.rom_entrypoint.Opcode)
-	fmt.Fprintf(&sb, "nintendo_logo:\n -> valid: %t\n -> debugging: %t\n", hd.nintendo_logo.Valid, hd.nintendo_logo.Debugging)
-	fmt.Fprintf(&sb, "game_title: %s\n", hd.game_title)
-	fmt.Fprintf(&sb, "game_code:\n --> code: %s\n --> date: %s\n --> language: %s\n", hd.game_code.Code, hd.game_code.Date, hd.game_code.Language)
-	fmt.Fprintf(&sb, "maker_code:\n --> code: %s\n --> maker: %s\n", hd.maker_code.Code, hd.maker_code.Maker)
-	fmt.Fprintf(&sb, "fixed_value: -->  valid: %t\n", hd.fixed_value)
-	fmt.Fprintf(&sb, "unit_code: %#.2x\n", hd.unit_code)
-	fmt.Fprintf(&sb, "device_type: %#.2x\n", hd.device_type)
-	fmt.Fprintf(&sb, "reserved: %t\n", hd.reserved)
-	fmt.Fprintf(&sb, "software_version: %#.2x\n", hd.software_version)
-	fmt.Fprintf(&sb, "checksum:\n -->  valid: %t\n -->  rom: %#.2x\n -->  out: %#.2x\n", hd.checksum.Valid, hd.checksum.Rom, hd.checksum.Out)
+	hd.rom_entrypoint = rom.MakeEntryPoint(bytes[0x00:][:4])
+	hd.nintendo_logo = logo.Make(bytes[0x04:][:156])
+	hd.game_title = title.Make(bytes[0xa0:][:12])
+	hd.game_code = code.MakeGameCode(bytes[0xac:][:4])
+	hd.maker_code = code.MakeMakerCode(bytes[0xB0:][:2])
+	hd.fixed_value = fixed.Make(bytes[0xb2])
+	hd.unit_code = rawbyte.Make("unit_code", bytes[0xb3])
+	hd.device_type = rawbyte.Make("device_type", bytes[0xb4])
+	hd.reserved = reserved.Make(bytes)
+	hd.software_version = rawbyte.Make("software_version", bytes[0xbc])
+	hd.checksum = checksum.Make(bytes)
 
-	return sb.String()
+	return nil
+}
 
+func (hd *Header) Print(depth int) {
+	hd.rom_entrypoint.Print(depth)
+	hd.nintendo_logo.Print(depth)
+	hd.game_title.Print(depth)
+	hd.game_code.Print(depth)
+	hd.maker_code.Print(depth)
+	hd.fixed_value.Print(depth)
+	hd.unit_code.Print(depth)
+	hd.device_type.Print(depth)
+	hd.reserved.Print(depth)
+	hd.software_version.Print(depth)
+	hd.checksum.Print(depth)
 }

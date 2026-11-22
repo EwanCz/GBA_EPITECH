@@ -1,6 +1,7 @@
 package rom
 
 import (
+	"cartridge/hdr/printer"
 	"encoding/binary"
 	"fmt"
 )
@@ -31,4 +32,13 @@ func MakeEntryPoint(entry []byte) EntryPoint {
 	rep.Opcode = fmt.Sprintf("b %#x", offset)
 	rep.Valid = true
 	return rep
+}
+
+func (e EntryPoint) Print(depth int) {
+	subDepth := depth + 1
+
+	printer.PrintHdrGroupName("rom_entrypoint", depth)
+	printer.PrintHdrBoolean("valid", e.Valid, subDepth)
+	printer.PrintHdrString("raw", fmt.Sprintf("%#x", e.Raw), subDepth)
+	printer.PrintHdrString("opcode", e.Opcode, subDepth)
 }
