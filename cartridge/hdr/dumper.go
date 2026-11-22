@@ -2,6 +2,7 @@ package hdr
 
 import (
 	"cartridge/command"
+	"cartridge/hdr/checksum"
 	"cartridge/hdr/code"
 	"cartridge/hdr/logo"
 	"cartridge/hdr/rom"
@@ -49,8 +50,10 @@ func dump(options []string, args []string) error {
 	header.maker_code = code.MakeMakerCode(file[0xB0:][:2])
 	header.fixed_value = file[0xb2] == 0x96
 	header.unit_code = file[0xb3]
+	header.device_type = file[0xb4]
 	header.reserved = validReserve(file)
 	header.software_version = file[0xbc]
+	header.checksum = checksum.Make(file)
 
 	fmt.Println(header.toString())
 	return nil
