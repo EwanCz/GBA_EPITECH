@@ -8,7 +8,7 @@ import (
 func TestCommandRegistry_RegisterAndExecute(t *testing.T) {
 	var called bool
 	registry := CommandRegistry{}
-	cmd := MakeCommand("greet", "greet desc", nil, func(options, args []string) error {
+	cmd := MakeCommand("greet", "greet desc", nil, func(options []Option, args []string) error {
 		called = true
 		return nil
 	})
@@ -17,7 +17,7 @@ func TestCommandRegistry_RegisterAndExecute(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	err := registry.Execute("greet", Params{})
+	err := registry.Execute("greet", []string{})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -42,16 +42,16 @@ func TestCommandRegistry_Register_DuplicateNameReturnsError(t *testing.T) {
 func TestCommandRegistry_Execute_OnlyMatchingCommandRuns(t *testing.T) {
 	var ranA, ranB bool
 	registry := CommandRegistry{}
-	_ = registry.Register(MakeCommand("a", "a desc", nil, func(options, args []string) error {
+	_ = registry.Register(MakeCommand("a", "a desc", nil, func(options []Option, args []string) error {
 		ranA = true
 		return nil
 	}))
-	_ = registry.Register(MakeCommand("b", "b desc", nil, func(options, args []string) error {
+	_ = registry.Register(MakeCommand("b", "b desc", nil, func(options []Option, args []string) error {
 		ranB = true
 		return nil
 	}))
 
-	if err := registry.Execute("b", Params{}); err != nil {
+	if err := registry.Execute("b", []string{}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if ranA {
@@ -65,11 +65,11 @@ func TestCommandRegistry_Execute_OnlyMatchingCommandRuns(t *testing.T) {
 func TestCommandRegistry_Execute_PropagatesCommandError(t *testing.T) {
 	wantErr := errors.New("boom")
 	registry := CommandRegistry{}
-	_ = registry.Register(MakeCommand("fail", "fail desc", nil, func(options, args []string) error {
+	_ = registry.Register(MakeCommand("fail", "fail desc", nil, func(options []Option, args []string) error {
 		return wantErr
 	}))
 
-	err := registry.Execute("fail", Params{})
+	err := registry.Execute("fail", []string{})
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("expected %v, got %v", wantErr, err)
 	}
@@ -81,7 +81,7 @@ func TestCommandRegistry_Execute_PropagatesCommandError(t *testing.T) {
 func TestCommandRegistry_Execute_UnknownCommandReturnsNil(t *testing.T) {
 	registry := CommandRegistry{}
 
-	err := registry.Execute("missing", Params{})
+	err := registry.Execute("missing", []string{})
 	if err != nil {
 		t.Fatalf("expected nil for an unknown command, got %v", err)
 	}

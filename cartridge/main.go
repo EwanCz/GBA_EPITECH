@@ -29,8 +29,7 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-	params := command.Parse(args)
-	err = cmd.Exec(params)
+	err = cmd.Exec(args)
 	if err != nil {
 		fmt.Println(err)
 		return

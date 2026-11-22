@@ -1,8 +1,15 @@
 package hdr
 
-import "cartridge/command"
+import (
+	"cartridge/command"
+	"fmt"
+)
 
-func gen(options []string, args []string) error {
+func gen(options []command.Option, args []string) error {
+
+	for _, value := range options {
+		fmt.Println(value)
+	}
 	return nil
 }
 

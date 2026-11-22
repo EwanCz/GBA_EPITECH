@@ -20,11 +20,11 @@ func (registry *CommandRegistry) Register(command Command) error {
 	return nil
 }
 
-func (registry *CommandRegistry) Execute(command string, parameter Params) error {
+func (registry *CommandRegistry) Execute(command string, args []string) error {
 
 	for i := range registry.commands {
 		if registry.commands[i].name == command {
-			return registry.commands[i].Exec(parameter)
+			return registry.commands[i].Exec(args)
 		}
 	}
 	return nil

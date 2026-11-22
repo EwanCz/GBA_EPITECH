@@ -19,7 +19,7 @@ func open_file(args []string) ([]byte, error) {
 	return file, nil
 }
 
-func dump(options []string, args []string) error {
+func dump(options []command.Option, args []string) error {
 	file, err := open_file(args)
 	if err != nil {
 		return err

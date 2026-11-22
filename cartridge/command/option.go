@@ -36,9 +36,15 @@ func (o *OptionParam) Print() {
 }
 
 type Option struct {
+
+	// Information
 	Names       []string
 	Params      []OptionParam
 	Description string
+
+	// by user
+	Used  bool
+	Given []string
 }
 
 func (op *Option) Print() {

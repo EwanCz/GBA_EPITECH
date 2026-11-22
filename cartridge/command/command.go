@@ -2,9 +2,10 @@ package command
 
 import (
 	"fmt"
+	"slices"
 )
 
-type Executer func(options []string, args []string) error
+type Executer func(options []Option, args []string) error
 
 type SubFactory func() (Command, error)
 
@@ -63,20 +64,28 @@ func (cmd *Command) AddSubsFromFactory(subs []SubFactory) error {
 	return nil
 }
 
-func (cmd *Command) Exec(params Params) error {
-	for i := 0; i < len(params.Options); i++ {
-		if params.Options[i] == "--help" {
-			cmd.Help()
-			return nil
-		}
+func (cmd *Command) Exec(args []string) error {
+	params, err := Parse(args, cmd.options)
+
+	if err != nil {
+		cmd.Help()
+		return err
 	}
-	// Try Exec Current
-	if cmd.executor != nil {
-		return cmd.executor(params.Options, params.Args)
-	}
-	if params.Args[0] == "" {
+
+	// check if help is used (allways first because auto added)
+	if slices.ContainsFunc(cmd.options, func(o Option) bool {
+		return o.Used && slices.Contains(o.Names, "--help")
+
+	}) {
 		cmd.Help()
 		return nil
 	}
-	return cmd.subCommands.Execute(params.Args[0], Parse(params.Args[1:]))
+	if cmd.executor != nil {
+		return cmd.executor(cmd.options, params)
+	}
+	if params[0] == "" {
+		cmd.Help()
+		return nil
+	}
+	return cmd.subCommands.Execute(params[0], params[1:])
 }
