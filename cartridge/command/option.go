@@ -1,7 +1,9 @@
 package command
 
 import (
+	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -59,5 +61,14 @@ func (op *Option) Print() {
 		fmt.Print(" ")
 	}
 	fmt.Printf(": %s\n", op.Description)
+}
 
+func FindOption(name string, options []Option) (Option, error) {
+	i := slices.IndexFunc(options, func(o Option) bool {
+		return slices.Contains(o.Names, name)
+	})
+	if i == -1 {
+		return Option{}, errors.New("Do not find " + name + " option")
+	}
+	return options[i], nil
 }

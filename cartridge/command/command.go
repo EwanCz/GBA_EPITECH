@@ -2,7 +2,6 @@ package command
 
 import (
 	"fmt"
-	"slices"
 )
 
 type Executer func(options []Option, args []string) error
@@ -73,17 +72,15 @@ func (cmd *Command) Exec(args []string) error {
 	}
 
 	// check if help is used (allways first because auto added)
-	if slices.ContainsFunc(cmd.options, func(o Option) bool {
-		return o.Used && slices.Contains(o.Names, "--help")
-
-	}) {
+	if help, err := FindOption("--help", cmd.options); err == nil && help.Used {
 		cmd.Help()
 		return nil
 	}
+
 	if cmd.executor != nil {
 		return cmd.executor(cmd.options, params)
 	}
-	if params[0] == "" {
+	if len(params) == 0 {
 		cmd.Help()
 		return nil
 	}

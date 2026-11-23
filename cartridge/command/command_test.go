@@ -197,20 +197,19 @@ func TestCommand_Exec_NoExecutorEmptyArgPrintsHelp(t *testing.T) {
 	}
 }
 
-// Exec indexes the parsed args slice at [0] without checking its length
-// first. Parse returns an empty (zero-length) slice when no args at all are
-// given, so this path panics for exactly the input it seems meant to handle:
-// running the CLI with zero arguments.
-func TestCommand_Exec_EmptyArgsPanicsOnMissingBoundsCheck(t *testing.T) {
+func TestCommand_Exec_EmptyArgsPrintHelp(t *testing.T) {
 	root := MakeCommand("root", "root desc", nil, nil)
 
-	defer func() {
-		if r := recover(); r == nil {
-			t.Fatal("expected panic: Exec indexes parsed args[0] without checking length")
+	out := captureStdout(t, func() {
+		err := root.Exec([]string{})
+		if err != nil {
+			t.Fatalf("expected no error, got %v", err)
 		}
-	}()
+	})
 
-	_ = root.Exec([]string{})
+	if !strings.Contains(out, "root desc") {
+		t.Fatalf("expected help output, got %q", out)
+	}
 }
 
 func TestCommand_AddSub_DuplicateNameReturnsError(t *testing.T) {

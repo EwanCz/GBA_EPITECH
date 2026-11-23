@@ -2,7 +2,6 @@ package command
 
 import (
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 )
@@ -10,7 +9,6 @@ import (
 func validOption(given_name string, options []Option) (int, bool) {
 	for i := range options {
 		if slices.Contains(options[i].Names, given_name) {
-			fmt.Println(options[i].Names)
 			options[i].Used = true
 			return i, true
 		}
@@ -40,6 +38,9 @@ func Parse(args []string, options []Option) ([]string, error) {
 		return next, nil
 	}
 	for ; i < args_len; i++ {
+		if args[i] == "" {
+			continue
+		}
 		next = append(next, args[i])
 	}
 	return next, nil
