@@ -40,6 +40,13 @@ func Make(logoBytes []byte) Logo {
 	return nl
 }
 
+func Gen() []byte {
+	byte := make([]byte, len(nintendoLogo))
+
+	copy(byte, nintendoLogo)
+	return byte
+}
+
 func (l Logo) Print(depth int) {
 	subDepth := depth + 1
 

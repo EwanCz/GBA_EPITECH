@@ -27,6 +27,7 @@ type Header struct {
 	software_version rawbyte.ByteValue // 0BCh    1     Software version
 	checksum         checksum.CheckSum // 0BDh    1     Complement check
 	// 0BEh    2     Reserved Area (should be zero filled)
+	// 0C0h    36    Multiboot Header Entries
 }
 
 func (hd *Header) Make(bytes []byte) error {
@@ -36,8 +37,8 @@ func (hd *Header) Make(bytes []byte) error {
 
 	hd.rom_entrypoint = rom.MakeEntryPoint(bytes[0x00:][:4])
 	hd.nintendo_logo = logo.Make(bytes[0x04:][:156])
-	hd.game_title = title.Make(bytes[0xa0:][:12])
-	hd.game_code = code.MakeGameCode(bytes[0xac:][:4])
+	hd.game_title = title.Make(bytes[0xa0:][:title.Size])
+	hd.game_code = code.Make(bytes[0xac:][:4])
 	hd.maker_code = code.MakeMakerCode(bytes[0xB0:][:2])
 	hd.fixed_value = fixed.Make(bytes[0xb2])
 	hd.unit_code = rawbyte.Make("unit_code", bytes[0xb3])
@@ -47,6 +48,23 @@ func (hd *Header) Make(bytes []byte) error {
 	hd.checksum = checksum.Make(bytes)
 
 	return nil
+}
+
+func (hd *Header) setName(name string) {
+	hd.game_title = title.GameTitle{Value: name}
+}
+
+func (hd *Header) ToBytes() []byte {
+	bytes := []byte{}
+	random := make([]byte, rom.HeaderSize)
+
+	bytes = append(bytes, rom.Gen()...)
+	bytes = append(bytes, logo.Gen()...)
+	bytes = append(bytes, hd.game_title.Gen()...)
+	bytes = append(bytes, hd.game_code.ToBytes()...)
+	bytes = append(bytes, random...)
+
+	return bytes
 }
 
 func (hd *Header) Print(depth int) {

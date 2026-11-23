@@ -9,6 +9,8 @@ import (
 const HeaderSize uint32 = 192
 const Start uint32 = 0x08000000
 
+const CommonRomEntry uint32 = 0xea00002e
+
 type EntryPoint struct {
 	Valid  bool
 	Raw    uint32
@@ -32,6 +34,13 @@ func MakeEntryPoint(entry []byte) EntryPoint {
 	rep.Opcode = fmt.Sprintf("b %#x", offset)
 	rep.Valid = true
 	return rep
+}
+
+func Gen() []byte {
+	buf := make([]byte, 4)
+	binary.LittleEndian.PutUint32(buf, CommonRomEntry)
+
+	return buf
 }
 
 func (e EntryPoint) Print(depth int) {

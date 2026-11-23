@@ -1,11 +1,14 @@
 package code
 
-import "cartridge/hdr/printer"
+import (
+	"cartridge/hdr/printer"
+	"errors"
+)
 
 type GameCode struct {
-	Code     string
-	Date     string
-	Language string
+	Abbrevation [2]byte
+	Date        byte
+	Language    byte
 }
 
 var dates map[byte]string = map[byte]string{
@@ -19,7 +22,7 @@ var dates map[byte]string = map[byte]string{
 	'V': "cartridge with rumble",
 }
 
-var languages map[byte]string = map[byte]string{
+var Languages map[byte]string = map[byte]string{
 	'J': "Japan",
 	'P': "Europe/Elsewhere",
 	'F': "French",
@@ -29,24 +32,48 @@ var languages map[byte]string = map[byte]string{
 	'I': "Italian",
 }
 
-func MakeGameCode(code []byte) GameCode {
-	gc := GameCode{Code: "", Date: ""}
-
-	for _, value := range code {
-		gc.Code += string(value)
-	}
-	gc.Date = dates[gc.Code[0]]
-	gc.Language = languages[gc.Code[3]]
-
-	return gc
+func New() GameCode {
+	return GameCode{Language: 'J', Date: 'B', Abbrevation: [2]byte{0x00, 0x00}}
 }
 
-func (g GameCode) Print(depth int) {
+func reverseLookup(m map[byte]string, value string) (byte, error) {
+	for key, desc := range m {
+		if desc == value {
+			return key, nil
+		}
+	}
+	return ' ', errors.New("value not found")
+}
+
+func (g *GameCode) ToBytes() []byte {
+	out := []byte{g.Date}
+	out = append(out, g.Abbrevation[:]...)
+	out = append(out, g.Language)
+	return out
+}
+
+func (g *GameCode) SetLang(lang string) {
+	code, err := reverseLookup(Languages, lang)
+	if err != nil {
+		return
+	}
+	g.Language = code
+}
+
+func Make(code []byte) GameCode {
+	if len(code) != 4 {
+		return GameCode{}
+	}
+	return GameCode{Date: code[0], Abbrevation: [2]byte{code[1], code[2]}, Language: code[3]}
+}
+
+func (g *GameCode) Print(depth int) {
 	subDepth := depth + 1
 
 	printer.PrintHdrGroupName("game_code", depth)
+	code := string(g.Date) + string(g.Abbrevation[:]) + string(g.Language)
 
-	printer.PrintHdrString("code", g.Code, subDepth)
-	printer.PrintHdrString("date", g.Date, subDepth)
-	printer.PrintHdrString("language", g.Language, subDepth)
+	printer.PrintHdrString("code", code, subDepth)
+	printer.PrintHdrString("date", dates[g.Date], subDepth)
+	printer.PrintHdrString("language", Languages[g.Language], subDepth)
 }
