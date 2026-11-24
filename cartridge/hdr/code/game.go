@@ -2,7 +2,7 @@ package code
 
 import (
 	"cartridge/hdr/printer"
-	"errors"
+	"cartridge/utils"
 )
 
 type GameCode struct {
@@ -32,17 +32,8 @@ var Languages map[byte]string = map[byte]string{
 	'I': "Italian",
 }
 
-func New() GameCode {
+func NewGC() GameCode {
 	return GameCode{Language: 'J', Date: 'B', Abbrevation: [2]byte{0x00, 0x00}}
-}
-
-func reverseLookup(m map[byte]string, value string) (byte, error) {
-	for key, desc := range m {
-		if desc == value {
-			return key, nil
-		}
-	}
-	return ' ', errors.New("value not found")
 }
 
 func (g *GameCode) ToBytes() []byte {
@@ -53,7 +44,7 @@ func (g *GameCode) ToBytes() []byte {
 }
 
 func (g *GameCode) SetLang(lang string) {
-	code, err := reverseLookup(Languages, lang)
+	code, err := utils.MapRevLookup(Languages, lang)
 	if err != nil {
 		return
 	}

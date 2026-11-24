@@ -40,7 +40,7 @@ func Make(logoBytes []byte) Logo {
 	return nl
 }
 
-func Gen() []byte {
+func MakeBytes() []byte {
 	byte := make([]byte, len(nintendoLogo))
 
 	copy(byte, nintendoLogo)

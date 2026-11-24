@@ -10,6 +10,7 @@ import (
 	"cartridge/hdr/rom"
 	"cartridge/hdr/title"
 	"errors"
+	"slices"
 )
 
 // Header
@@ -56,13 +57,20 @@ func (hd *Header) setName(name string) {
 
 func (hd *Header) ToBytes() []byte {
 	bytes := []byte{}
-	random := make([]byte, rom.HeaderSize)
 
-	bytes = append(bytes, rom.Gen()...)
-	bytes = append(bytes, logo.Gen()...)
+	bytes = append(bytes, rom.MakeBytes()...)
+	bytes = append(bytes, logo.MakeBytes()...)
 	bytes = append(bytes, hd.game_title.Gen()...)
 	bytes = append(bytes, hd.game_code.ToBytes()...)
-	bytes = append(bytes, random...)
+	bytes = append(bytes, hd.maker_code.ToBytes()...)
+	bytes = append(bytes, fixed.MakeByte())
+	bytes = append(bytes, 0x00)                                      // Main unit code
+	bytes = append(bytes, 0x00)                                      // Device type
+	bytes = append(bytes, slices.Repeat([]byte{0x00}, 7)...)         // Reserved
+	bytes = append(bytes, 0x00)                                      // software_version
+	bytes = append(bytes, checksum.MakeByte(bytes))                  // checksum
+	bytes = append(bytes, slices.Repeat([]byte{0x00}, 2)...)         // Reserved
+	bytes = append(bytes, slices.Repeat([]byte{0x00}, 0xe0-0xc0)...) //  Multiboot Header Entries space
 
 	return bytes
 }

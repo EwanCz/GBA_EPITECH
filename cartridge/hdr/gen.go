@@ -1,30 +1,17 @@
 package hdr
 
 import (
-	"cartridge/command"
+	cmd "cartridge/command"
 	"cartridge/hdr/code"
+	"cartridge/utils"
 	"errors"
 	"fmt"
-	"maps"
 	"os"
-	"slices"
 	"strconv"
 )
 
-func getOutFile(options []command.Option) (string, error) {
-	out, err := command.FindOption("-o", options)
-	if err != nil {
-		return "", err
-	}
-	if len(out.Given) != 1 {
-		return "", errors.New("output need one file")
-	}
-	return out.Given[0], nil
-
-}
-
-func setName(hd *Header, options []command.Option, out string) error {
-	op, err := command.FindOption("-n", options)
+func setName(hd *Header, options []cmd.Option, out string) error {
+	op, err := cmd.GetOption("-n", options)
 	name := out
 	if err == nil && op.Used {
 		nb := len(op.Given)
@@ -37,26 +24,32 @@ func setName(hd *Header, options []command.Option, out string) error {
 	return nil
 }
 
-func setGameCode(hd *Header, options []command.Option, out string) {
-	hd.game_code = code.New()
+func setGameCode(hd *Header, options []cmd.Option, out string) {
+	hd.game_code = code.NewGC()
 
 	copy(hd.game_code.Abbrevation[:], out)
 
-	op, err := command.FindOption("-l", options)
+	lang, err := cmd.GetFirstOfOption("-l", options)
 	if err != nil {
 		return
 	}
-	if len(op.Given) != 1 {
-		return
-	}
-	hd.game_code.SetLang(op.Given[0])
-
+	hd.game_code.SetLang(lang)
 }
 
-func gen(options []command.Option, args []string) error {
+func setMakeCode(hd *Header, options []cmd.Option) error {
+	hd.maker_code = code.NewMC()
+
+	code, err := cmd.GetFirstOfOption("-m", options)
+	if err != nil {
+		return err
+	}
+	return hd.maker_code.Set(code)
+}
+
+func gen(options []cmd.Option, args []string) error {
 	hd := Header{}
 
-	out, err := getOutFile(options)
+	out, err := cmd.GetFirstOfOption("-o", options)
 	if err != nil {
 		return nil
 	}
@@ -65,6 +58,9 @@ func gen(options []command.Option, args []string) error {
 		return err
 	}
 	setGameCode(&hd, options, out)
+	if err := setMakeCode(&hd, options); err != nil {
+		return err
+	}
 
 	err = os.WriteFile(out, hd.ToBytes(), 0640)
 	if err == nil {
@@ -74,39 +70,27 @@ func gen(options []command.Option, args []string) error {
 	return err
 }
 
-func makeGen() command.Command {
-	options := []command.Option{
-		{
-			Names: []string{"-b", "--binary"},
-			Params: []command.OptionParam{
-				command.MakeOptionParam(true, "FILE"),
-			},
-			Description: "input binary file [required]",
-		},
-		{
-			Names: []string{"-o", "--output"},
-			Params: []command.OptionParam{
-				command.MakeOptionParam(true, "FILE"),
-			},
-			Description: "ouput filename [required]",
-		},
-		{
-			Names: []string{"-n", "--name"},
-			Params: []command.OptionParam{
-				command.MakeOptionParam(true, "TEXT"),
-			},
-			Description: "internal cartridge name (default: filename)",
-		},
-		{
-			Names: []string{"-l", "--language"},
-			Params: []command.OptionParam{
-				command.MakeOptionParam(true, slices.Collect(maps.Values(code.Languages))...),
-			},
-			Description: "Game Language (default: Japan)",
-		},
+func makeGen() (cmd.Command, error) {
+
+	bin, errBin := cmd.MkOpt("binary", "input binary file [required]", cmd.MkOptParam(true, "FILE"))
+	out, errOut := cmd.MkOpt("output", "ouput filename [required]", cmd.MkOptParam(true, "FILE"))
+	name, errName := cmd.MkOpt("name", "internal cartridge name (default: filename)", cmd.MkOptParam(true, "TEXT"))
+	lang, errLang := cmd.MkOpt("langage", "Game Language (default: Japan)", cmd.MkOptParam(true, utils.MapGetValues(code.Languages)...))
+	makers, errMakers := cmd.MkOpt("makers", "Game makers (default: nintendo)", cmd.MkOptParam(true, utils.MapGetValues(code.Makers)...))
+
+	if err := errors.Join(errBin, errOut, errName, errLang, errMakers); err != nil {
+		return cmd.Command{}, fmt.Errorf("%w in Gen", err)
 	}
 
-	cmd := command.MakeCommand("gen", "header generation", options, gen)
+	options := []cmd.Option{
+		bin,
+		out,
+		name,
+		lang,
+		makers,
+	}
 
-	return cmd
+	cmd := cmd.MakeCommand("gen", "header generation", options, gen)
+
+	return cmd, nil
 }

@@ -8,9 +8,14 @@ import (
 func MakeHdr() (command.Command, error) {
 	hdr := command.MakeCommand("hdr", "Header commands", []command.Option{}, nil)
 
+	gen, err := makeGen()
+	if err != nil {
+		return hdr, nil
+	}
+
 	subs := []command.Command{
 		makeDump(),
-		makeGen(),
+		gen,
 	}
 
 	for _, sub := range subs {

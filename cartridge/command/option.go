@@ -12,7 +12,7 @@ type OptionParam struct {
 	Required bool
 }
 
-func MakeOptionParam(required bool, names ...string) OptionParam {
+func MkOptParam(required bool, names ...string) OptionParam {
 	return OptionParam{Required: required, Names: names}
 }
 
@@ -49,6 +49,20 @@ type Option struct {
 	Given []string
 }
 
+func MkOpt(name string, description string, params ...OptionParam) (Option, error) {
+	op := Option{}
+
+	if len(name) < 2 {
+		return op, errors.New("Option name must be at least 2 of length, " + name)
+	}
+	op.Names = append(op.Names, fmt.Sprintf("--%s", name))
+	op.Names = append(op.Names, fmt.Sprintf("-%c", name[0]))
+	op.Description = description
+	op.Params = append(op.Params, params...)
+	return op, nil
+
+}
+
 func (op *Option) Print() {
 
 	fmt.Printf("\t%s", op.Names[0])
@@ -63,7 +77,7 @@ func (op *Option) Print() {
 	fmt.Printf(": %s\n", op.Description)
 }
 
-func FindOption(name string, options []Option) (Option, error) {
+func GetOption(name string, options []Option) (Option, error) {
 	i := slices.IndexFunc(options, func(o Option) bool {
 		return slices.Contains(o.Names, name)
 	})
@@ -71,4 +85,15 @@ func FindOption(name string, options []Option) (Option, error) {
 		return Option{}, errors.New("Do not find " + name + " option")
 	}
 	return options[i], nil
+}
+
+func GetFirstOfOption(name string, options []Option) (string, error) {
+	out, err := GetOption(name, options)
+	if err != nil {
+		return "", err
+	}
+	if len(out.Given) > 1 {
+		return "", errors.New("Cannot find param for " + name)
+	}
+	return out.Given[0], nil
 }

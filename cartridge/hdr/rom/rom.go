@@ -36,7 +36,7 @@ func MakeEntryPoint(entry []byte) EntryPoint {
 	return rep
 }
 
-func Gen() []byte {
+func MakeBytes() []byte {
 	buf := make([]byte, 4)
 	binary.LittleEndian.PutUint32(buf, CommonRomEntry)
 

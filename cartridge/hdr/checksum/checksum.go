@@ -8,17 +8,27 @@ type CheckSum struct {
 	Out   byte
 }
 
-func Make(file []byte) CheckSum {
-	cs := CheckSum{Valid: false, Rom: file[0xBD], Out: 0x00}
+func computeCheckSum(file []byte) byte {
 	var chk byte = 0
 	var i byte
 
 	for i = 0xa0; i < 0xbc; i++ {
 		chk = chk - file[i]
 	}
-	cs.Out = (chk - 0x19) & 0xff
+	return (chk - 0x19) & 0xff
+}
+
+func Make(file []byte) CheckSum {
+	cs := CheckSum{Valid: false, Rom: file[0xBD], Out: 0x00}
+
+	cs.Out = computeCheckSum(file)
 	cs.Valid = cs.Out == cs.Rom
 	return cs
+}
+
+func MakeByte(header []byte) byte {
+	return computeCheckSum(header)
+
 }
 
 func (c CheckSum) Print(depth int) {

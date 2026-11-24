@@ -72,7 +72,7 @@ func (cmd *Command) Exec(args []string) error {
 	}
 
 	// check if help is used (allways first because auto added)
-	if help, err := FindOption("--help", cmd.options); err == nil && help.Used {
+	if help, err := GetOption("--help", cmd.options); err == nil && help.Used {
 		cmd.Help()
 		return nil
 	}
