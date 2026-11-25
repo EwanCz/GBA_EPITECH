@@ -10,6 +10,22 @@ import (
 	"strconv"
 )
 
+func getBinContent(options []cmd.Option) ([]byte, error) {
+
+	bin, err := cmd.GetFirstOfOption("-b", options)
+	if err != nil {
+		return []byte{}, err
+	}
+
+	fileContent, err := os.ReadFile(bin)
+
+	if err != nil {
+		return []byte{}, errors.New("failed to open: " + bin)
+	}
+	return fileContent, nil
+
+}
+
 func setName(hd *Header, options []cmd.Option, out string) error {
 	op, err := cmd.GetOption("-n", options)
 	name := out
@@ -49,24 +65,20 @@ func setMakeCode(hd *Header, options []cmd.Option) error {
 func gen(options []cmd.Option, args []string) error {
 	hd := Header{}
 
-	out, err := cmd.GetFirstOfOption("-o", options)
-	if err != nil {
-		return nil
-	}
+	out, outErr := cmd.GetFirstOfOption("-o", options)
+	nameErr := setName(&hd, options, out)
+	makeErr := setMakeCode(&hd, options)
+	binContent, binErr := getBinContent(options)
 
-	if err := setName(&hd, options, out); err != nil {
+	if err := errors.Join(outErr, nameErr, makeErr, binErr); err != nil {
 		return err
 	}
 	setGameCode(&hd, options, out)
-	if err := setMakeCode(&hd, options); err != nil {
-		return err
-	}
 
-	err = os.WriteFile(out, hd.ToBytes(), 0640)
+	err := os.WriteFile(out, append(hd.ToBytes(), binContent...), 0640)
 	if err == nil {
 		fmt.Print("Header Generated in " + out)
 	}
-
 	return err
 }
 
