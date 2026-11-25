@@ -10,7 +10,7 @@ func MakeHdr() (command.Command, error) {
 
 	gen, err := makeGen()
 	if err != nil {
-		return hdr, nil
+		return hdr, errors.New(err.Error() + " in Hdr")
 	}
 
 	subs := []command.Command{
