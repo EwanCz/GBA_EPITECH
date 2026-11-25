@@ -92,8 +92,8 @@ func GetFirstOfOption(name string, options []Option) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if len(out.Given) > 1 {
-		return "", errors.New("Cannot find param for " + name)
+	if len(out.Given) < 1 {
+		return "", errors.New(name + " have no param")
 	}
 	return out.Given[0], nil
 }

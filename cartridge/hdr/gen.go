@@ -41,7 +41,7 @@ func setMakeCode(hd *Header, options []cmd.Option) error {
 
 	code, err := cmd.GetFirstOfOption("-m", options)
 	if err != nil {
-		return err
+		return nil
 	}
 	return hd.maker_code.Set(code)
 }
