@@ -1,3 +1,5 @@
 gba/
 .envrc
 .direnv/
+sdk
+project.*
