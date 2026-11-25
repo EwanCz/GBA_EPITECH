@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"cartridge/build"
 	"cartridge/command"
 	"cartridge/hdr"
 )
@@ -14,6 +15,7 @@ func CreateCartridge() (command.Command, error) {
 
 	factories := []command.SubFactory{
 		hdr.MakeHdr,
+		build.MakeBuild,
 	}
 	if err := cmd.AddSubsFromFactory(factories); err != nil {
 		return cmd, err
