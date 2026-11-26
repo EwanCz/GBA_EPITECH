@@ -28,7 +28,6 @@ type Header struct {
 	software_version rawbyte.ByteValue // 0BCh    1     Software version
 	checksum         checksum.CheckSum // 0BDh    1     Complement check
 	// 0BEh    2     Reserved Area (should be zero filled)
-	// 0C0h    36    Multiboot Header Entries
 }
 
 func (hd *Header) Make(bytes []byte) error {
@@ -64,14 +63,12 @@ func (hd *Header) ToBytes() []byte {
 	bytes = append(bytes, hd.game_code.ToBytes()...)
 	bytes = append(bytes, hd.maker_code.ToBytes()...)
 	bytes = append(bytes, fixed.MakeByte())
-	bytes = append(bytes, 0x00)                                      // Main unit code
-	bytes = append(bytes, 0x00)                                      // Device type
-	bytes = append(bytes, slices.Repeat([]byte{0x00}, 7)...)         // Reserved
-	bytes = append(bytes, 0x00)                                      // software_version
-	bytes = append(bytes, checksum.MakeByte(bytes))                  // checksum
-	bytes = append(bytes, slices.Repeat([]byte{0x00}, 2)...)         // Reserved
-	bytes = append(bytes, slices.Repeat([]byte{0x00}, 0xe0-0xc0)...) //  Multiboot Header Entries space
-
+	bytes = append(bytes, 0x00)                              // Main unit code
+	bytes = append(bytes, 0x00)                              // Device type
+	bytes = append(bytes, slices.Repeat([]byte{0x00}, 7)...) // Reserved
+	bytes = append(bytes, 0x00)                              // software_version
+	bytes = append(bytes, checksum.MakeByte(bytes))          // checksum
+	bytes = append(bytes, slices.Repeat([]byte{0x00}, 2)...) // Reserved
 	return bytes
 }
 
