@@ -21,6 +21,9 @@ build: sdk
 	@arm-none-eabi-objcopy -O binary $(ELF_FILE) $(BIN_FILE)
 	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b $(BIN_FILE)
 
+run: build
+	@mgba $(GBA_FILE)
+
 clean:
 	@rm $(ELF_FILE)
 	@rm $(BIN_FILE)

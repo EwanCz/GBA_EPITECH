@@ -6,6 +6,7 @@ import (
 
 	"cartridge/build"
 	"cartridge/command"
+	"cartridge/emu"
 	"cartridge/hdr"
 )
 
@@ -16,6 +17,7 @@ func CreateCartridge() (command.Command, error) {
 	factories := []command.SubFactory{
 		hdr.MakeHdr,
 		build.MakeBuild,
+		emu.MakeEmu,
 	}
 	if err := cmd.AddSubsFromFactory(factories); err != nil {
 		return cmd, err
