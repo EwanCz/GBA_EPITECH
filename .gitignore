@@ -3,3 +3,4 @@ gba/
 .direnv/
 sdk
 project.*
+*.pdf
