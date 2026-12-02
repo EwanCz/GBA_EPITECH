@@ -15,8 +15,27 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           gcc-arm-embedded
-          mgba
         ];
+
+        # ayyboy-advance (eframe/winit) dlopen's its Wayland/X11/OpenGL
+        # backends at runtime, so they need to be on the library path.
+        shellHook = ''
+          export LD_LIBRARY_PATH="${
+            pkgs.lib.makeLibraryPath (
+              with pkgs;
+              [
+                wayland
+                libxkbcommon
+                libGL
+                vulkan-loader
+                libx11
+                libxcursor
+                libxi
+                libxrandr
+              ]
+            )
+          }:$LD_LIBRARY_PATH"
+        '';
       };
     };
 }
