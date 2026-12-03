@@ -9,16 +9,16 @@ EMULATOR_BIN = emulator
 
 GBA_FILE=./project.gba
 
-all: build
+all: $(GBA_FILE)
 
 sdk:
 	@go build -C cartridge -o $(CARTRIDGE)
 	@mv ./cartridge/$(CARTRIDGE) ./$(CARTRIDGE)
 
 
-build: sdk
-	@cd ./rom/; make GBA_FILE=$(GBA_FILE) CARTRIDGE=../sdk
-	@mv ./rom/$(GBA_FILE) $(GBA_FILE)
+$(GBA_FILE): sdk
+	@cd ./rom/; make
+	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b ./rom/project.bin
 
 # Emulator
 $(EMULATOR_BIN):
@@ -28,17 +28,17 @@ $(EMULATOR_BIN):
 	@cp $(EMULATOR_DIR)/target/release/ayydbg ./$(EMULATOR_BIN)
 
 # Project
-run: build $(EMULATOR_BIN)
+run: $(GBA_FILE) $(EMULATOR_BIN)
 	@./$(EMULATOR_BIN) --rom ./$(GBA_FILE)
 
 clean:
-	@rm -f $(CARTRIDGE)
-	@rm -f $(EMULATOR_BIN)
+	@rm -f $(GBA_FILE)
+	@cd ./rom; make fclean
 	@echo "tmp file cleaned"
 
 fclean: clean
-	@rm $(GBA_FILE)
-	@cd ./rom; make fclean
+	@rm -f $(CARTRIDGE)
+	@rm -f $(EMULATOR_BIN)
 	@echo "cleaned"
 
 .PHONY: all

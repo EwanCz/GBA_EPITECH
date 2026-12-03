@@ -1,10 +1,12 @@
 # ROM
 GBA_LINKER = ./gba.ld
-CFLAGS = -mcpu=arm7tdmi -mlittle-endian -nostdlib
+CFLAGS = -mcpu=arm7tdmi -mlittle-endian -nostdlib -Iinclude
 MAP= -Wl,-Map=gba.map -Wl,--print-memory-usage
 
 SRC = ./src/main.c \
-	./bootstrap.S
+	./bootstrap.S \
+	./src/screen.c
+
 OBJ = $(patsubst %.S,%.o,$(patsubst %.c,%.o,$(SRC)))
 
 
@@ -25,7 +27,6 @@ all: $(BIN_FILE)
 $(BIN_FILE): $(OBJ)
 	@arm-none-eabi-gcc $(CFLAGS) -T $(GBA_LINKER) -o $(ELF_FILE) $(OBJ)
 	@arm-none-eabi-objcopy -O binary $(ELF_FILE) $(BIN_FILE)
-	@$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b $(BIN_FILE)
 
 clean:
 	@rm -f $(OBJ)

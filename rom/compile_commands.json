@@ -1,0 +1,47 @@
+[
+  {
+    "file": "src/main.c",
+    "arguments": [
+      "arm-none-eabi-gcc",
+      "-mcpu=arm7tdmi",
+      "-mlittle-endian",
+      "-Iinclude",
+      "-c",
+      "src/main.c",
+      "-o",
+      "src/main.o"
+    ],
+    "directory": "/home/zethec/Projects/GBA_EPITECH/rom",
+    "output": "src/main.o"
+  },
+  {
+    "file": "bootstrap.S",
+    "arguments": [
+      "arm-none-eabi-gcc",
+      "-mcpu=arm7tdmi",
+      "-mlittle-endian",
+      "-Iinclude",
+      "-c",
+      "bootstrap.S",
+      "-o",
+      "bootstrap.o"
+    ],
+    "directory": "/home/zethec/Projects/GBA_EPITECH/rom",
+    "output": "bootstrap.o"
+  },
+  {
+    "file": "src/screen.c",
+    "arguments": [
+      "arm-none-eabi-gcc",
+      "-mcpu=arm7tdmi",
+      "-mlittle-endian",
+      "-Iinclude",
+      "-c",
+      "src/screen.c",
+      "-o",
+      "src/screen.o"
+    ],
+    "directory": "/home/zethec/Projects/GBA_EPITECH/rom",
+    "output": "src/screen.o"
+  }
+]
