@@ -22,38 +22,30 @@ void dinit(void)
 
 void dclear(u16 color)
 {
-    volatile u16 *hw_vram_addr = (void *)0x06000000;  // Video RAM
-
     for (u16 i = 0; i < SCREEN_X * SCREEN_Y; i++) {
-        hw_vram_addr[i] = color;
+        HW_VRAM_ADDR[i] = color;
     }
 }
 
 void drect(i16 x1, i16 y1, i16 x2, i16 y2, u16 color)
 {
-    volatile u16 *hw_vram_addr = (void *)0x06000000;  // Video RAM
-
     if (x1 > x2 || y1 > y2 || y2 > SCREEN_Y || x2 > SCREEN_X) {
         return;
     }
 
     for (i16 x = x1; x <= x2; x++) {
         for (i16 y = y1; y <= y2; y++) {
-            hw_vram_addr[x * SCREEN_X + y] = color;
+            HW_VRAM_ADDR[x * SCREEN_X + y] = color;
         }
     }
 }
 
 void dpixel(i16 x, i16 y, u16 color)
 {
-    volatile u16 *hw_vram_addr = (void *)0x06000000;  // Video RAM
-
-    hw_vram_addr[x * SCREEN_X + y] = color;
+    HW_VRAM_ADDR[x * SCREEN_X + y] = color;
 }
 
 i16 dgetpixel(i16 x, i16 y)
 {
-    volatile u16 *hw_vram_addr = (void *)0x06000000;  // Video RAM
-
-    return hw_vram_addr[x * SCREEN_X + y];
+    return HW_VRAM_ADDR[x * SCREEN_X + y];
 }

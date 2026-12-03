@@ -9,14 +9,14 @@ EMULATOR_BIN = emulator
 
 GBA_FILE=./project.gba
 
-all: $(GBA_FILE)
+all: gba
 
 sdk:
 	@go build -C cartridge -o $(CARTRIDGE)
 	@mv ./cartridge/$(CARTRIDGE) ./$(CARTRIDGE)
 
 
-$(GBA_FILE): sdk
+gba: sdk
 	@cd ./rom/; make
 	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b ./rom/project.bin
 

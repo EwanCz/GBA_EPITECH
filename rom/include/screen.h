@@ -13,6 +13,8 @@
 #define SCREEN_X 240
 #define SCREEN_Y 160
 
+#define HW_VRAM_ADDR ((u16 *)0x06000000)
+
 //---
 // Driver-specific functions
 //---
