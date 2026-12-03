@@ -3,11 +3,15 @@ sdk
 
 .envrc
 .direnv/
+
 *.pdf
+*.elf
+*.bin
+*.gba
+*.o
+*.map
 
 ayyboy-advance/
-config/gba_bios.bin
-project.*
 *.sav
 saves/
 emulator
