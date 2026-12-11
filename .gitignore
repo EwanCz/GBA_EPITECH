@@ -4,6 +4,9 @@ sdk
 .envrc
 .direnv/
 
+*/.zig-cache/
+*/zig-out/
+
 *.pdf
 *.elf
 *.bin

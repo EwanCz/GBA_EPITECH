@@ -10,8 +10,8 @@
 #ifndef SCREEN_HPP
 #define SCREEN_HPP
 
-#define SCREEN_X 240
-#define SCREEN_Y 160
+#define D_WIDTH 240
+#define D_HEIGHT 160
 
 #define HW_VRAM_ADDR ((u16 *)0x06000000)
 
@@ -24,7 +24,7 @@ DISPCNT register in order to force the mode 3 with the backgroud 2
 enabled.
 This will allow the direct use the Video RAM which is constantly replicated
 to the screen. */
-void dinit(void);
+extern void dinit(void);
 //---
 // Color-specific information
 //---
@@ -60,7 +60,7 @@ color.
 special: Any use of special color such as INVERT, will be ignored
 Use drect() if you need operators that modify existing pixels instead of
 replacing them such as invert. */
-void dclear(u16 color);
+extern void dclear(u16 color);
 
 /* drect(): Fill a rectangle of the screen
 This functions applies a color or an operator to a rectangle defined by two
@@ -68,7 +68,7 @@ points (x1 y1) and (x2 y2). Both are included in the rectangle.
 @x1 @y1 Top-left rectangle corner (included)
 @x2 @y2 Bottom-right rectangle corner (included)
 @color Any R5G6B5 color, C_NONE or C_INVERT */
-void drect(i16 x1, i16 y1, i16 x2, i16 y2, u16 color);
+extern void drect(u16 x1, u16 y1, u16 x2, u16 y2, u16 color);
 
 //---
 // Point drawing functions
@@ -83,11 +83,11 @@ If an operator such as invert is used, the result will depend on the current
 color of the pixel.
 @x @y Coordinates of the pixel to repaint
 @color Any R5G6B5 color, C_NONE or C_INVERT */
-void dpixel(i16 x, i16 y, u16 color);
+extern void dpixel(u16 x, u16 y, u16 color);
 
 /* dgetpixel(): Get a pixel's color
 Returns the current color of any pixel in the VRAM. This function ignores
 the rendering window. Returns C_NONE if (x,y) is out of bounds. */
-extern i16 dgetpixel(i16 x, i16 y);
+extern u16 dgetpixel(u16 x, u16 y);
 
 #endif /* !SCREEN_HPP */

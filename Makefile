@@ -7,7 +7,7 @@ EMULATOR_DIR = ./ayyboy-advance
 EMULATOR_BIOS = ./gba_bios.bin
 EMULATOR_BIN = emulator
 
-GBA_FILE=./project.gba
+GBA_FILE=./game.gba
 
 all: gba
 
