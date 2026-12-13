@@ -1,7 +1,6 @@
-package rom
+package gbaheader
 
 import (
-	"cartridge/hdr/printer"
 	"encoding/binary"
 	"fmt"
 )
@@ -36,7 +35,7 @@ func MakeEntryPoint(entry []byte) EntryPoint {
 	return rep
 }
 
-func MakeBytes() []byte {
+func MakeEntryPointBytes() []byte {
 	buf := make([]byte, 4)
 	binary.LittleEndian.PutUint32(buf, CommonRomEntry)
 
@@ -46,8 +45,8 @@ func MakeBytes() []byte {
 func (e EntryPoint) Print(depth int) {
 	subDepth := depth + 1
 
-	printer.PrintHdrGroupName("rom_entrypoint", depth)
-	printer.PrintHdrBoolean("valid", e.Valid, subDepth)
-	printer.PrintHdrString("raw", fmt.Sprintf("%#x", e.Raw), subDepth)
-	printer.PrintHdrString("opcode", e.Opcode, subDepth)
+	PrintHdrGroupName("rom_entrypoint", depth)
+	PrintHdrBoolean("valid", e.Valid, subDepth)
+	PrintHdrString("raw", fmt.Sprintf("%#x", e.Raw), subDepth)
+	PrintHdrString("opcode", e.Opcode, subDepth)
 }

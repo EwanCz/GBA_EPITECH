@@ -4,20 +4,18 @@ import (
 	"fmt"
 	"os"
 
-	"cartridge/build"
-	"cartridge/command"
-	"cartridge/emu"
-	"cartridge/hdr"
+	"cartridge/internal/cli"
+	"cartridge/internal/commands"
 )
 
-func CreateCartridge() (command.Command, error) {
+func CreateCartridge() (cli.Command, error) {
 
-	cmd := command.MakeCommand("cartridge", "Cartridge SDK CLI entry", []command.Option{}, nil)
+	cmd := cli.MakeCommand("cartridge", "Cartridge SDK CLI entry", []cli.Option{}, nil)
 
-	factories := []command.SubFactory{
-		hdr.MakeHdr,
-		build.MakeBuild,
-		emu.MakeEmu,
+	factories := []cli.SubFactory{
+		commands.MakeHdr,
+		commands.MakeBuild,
+		commands.MakeEmu,
 	}
 	if err := cmd.AddSubsFromFactory(factories); err != nil {
 		return cmd, err

@@ -1,4 +1,4 @@
-package printer
+package gbaheader
 
 import (
 	"fmt"

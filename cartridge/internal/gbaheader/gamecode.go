@@ -1,9 +1,4 @@
-package code
-
-import (
-	"cartridge/hdr/printer"
-	"cartridge/utils"
-)
+package gbaheader
 
 type GameCode struct {
 	Abbrevation [2]byte
@@ -44,14 +39,14 @@ func (g *GameCode) ToBytes() []byte {
 }
 
 func (g *GameCode) SetLang(lang string) {
-	code, err := utils.MapRevLookup(Languages, lang)
+	code, err := mapRevLookup(Languages, lang)
 	if err != nil {
 		return
 	}
 	g.Language = code
 }
 
-func Make(code []byte) GameCode {
+func MakeGameCode(code []byte) GameCode {
 	if len(code) != 4 {
 		return GameCode{}
 	}
@@ -61,10 +56,10 @@ func Make(code []byte) GameCode {
 func (g *GameCode) Print(depth int) {
 	subDepth := depth + 1
 
-	printer.PrintHdrGroupName("game_code", depth)
+	PrintHdrGroupName("game_code", depth)
 	code := string(g.Date) + string(g.Abbrevation[:]) + string(g.Language)
 
-	printer.PrintHdrString("code", code, subDepth)
-	printer.PrintHdrString("date", dates[g.Date], subDepth)
-	printer.PrintHdrString("language", Languages[g.Language], subDepth)
+	PrintHdrString("code", code, subDepth)
+	PrintHdrString("date", dates[g.Date], subDepth)
+	PrintHdrString("language", Languages[g.Language], subDepth)
 }

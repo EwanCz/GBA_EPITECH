@@ -1,9 +1,6 @@
-package code
+package gbaheader
 
-import (
-	"cartridge/hdr/printer"
-	"cartridge/utils"
-)
+import "errors"
 
 type MakerCode struct {
 	Code string
@@ -30,7 +27,7 @@ func (m *MakerCode) ToBytes() []byte {
 }
 
 func (m *MakerCode) Set(maker string) error {
-	code, err := utils.MapRevLookup(Makers, maker)
+	code, err := mapRevLookup(Makers, maker)
 	if err != nil {
 		return err
 	}
@@ -42,8 +39,18 @@ func (m *MakerCode) Set(maker string) error {
 func (m MakerCode) Print(depth int) {
 	subDepth := depth + 1
 
-	printer.PrintHdrGroupName("maker_code", depth)
+	PrintHdrGroupName("maker_code", depth)
 
-	printer.PrintHdrString("code", m.Code, subDepth)
-	printer.PrintHdrString("maker", Makers[m.Code], subDepth)
+	PrintHdrString("code", m.Code, subDepth)
+	PrintHdrString("maker", Makers[m.Code], subDepth)
+}
+
+func mapRevLookup[K comparable, V comparable](m map[K]V, value V) (K, error) {
+	for key, v := range m {
+		if v == value {
+			return key, nil
+		}
+	}
+	var zero K
+	return zero, errors.New("value not found")
 }

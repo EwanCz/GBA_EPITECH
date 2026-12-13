@@ -1,7 +1,6 @@
-package logo
+package gbaheader
 
 import (
-	"cartridge/hdr/printer"
 	"fmt"
 )
 
@@ -26,7 +25,7 @@ type Logo struct {
 	Debugging bool
 }
 
-func Make(logoBytes []byte) Logo {
+func MakeLogo(logoBytes []byte) Logo {
 	nl := Logo{Valid: false, Debugging: false}
 
 	for i := range DebugByte {
@@ -40,7 +39,7 @@ func Make(logoBytes []byte) Logo {
 	return nl
 }
 
-func MakeBytes() []byte {
+func MakeLogoBytes() []byte {
 	byte := make([]byte, len(nintendoLogo))
 
 	copy(byte, nintendoLogo)
@@ -50,7 +49,7 @@ func MakeBytes() []byte {
 func (l Logo) Print(depth int) {
 	subDepth := depth + 1
 
-	printer.PrintHdrGroupName("nintendo_logo", depth)
-	printer.PrintHdrBoolean("valid", l.Valid, subDepth)
-	printer.PrintHdrBoolean("debugging", l.Debugging, subDepth)
+	PrintHdrGroupName("nintendo_logo", depth)
+	PrintHdrBoolean("valid", l.Valid, subDepth)
+	PrintHdrBoolean("debugging", l.Debugging, subDepth)
 }

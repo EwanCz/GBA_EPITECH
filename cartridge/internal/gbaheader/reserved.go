@@ -1,12 +1,10 @@
-package reserved
-
-import "cartridge/hdr/printer"
+package gbaheader
 
 type Reserved struct {
 	Valid bool
 }
 
-func Make(file []byte) Reserved {
+func MakeReserved(file []byte) Reserved {
 	reserves := [][]byte{file[0xb5:][:7], file[0xbe:][:2]}
 
 	for _, reserve := range reserves {
@@ -20,5 +18,5 @@ func Make(file []byte) Reserved {
 }
 
 func (r Reserved) Print(depth int) {
-	printer.PrintHdrBoolean("reserved", r.Valid, depth)
+	PrintHdrBoolean("reserved", r.Valid, depth)
 }

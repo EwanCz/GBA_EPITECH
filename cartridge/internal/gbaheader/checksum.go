@@ -1,6 +1,4 @@
-package checksum
-
-import "cartridge/hdr/printer"
+package gbaheader
 
 type CheckSum struct {
 	Valid bool
@@ -18,7 +16,7 @@ func computeCheckSum(file []byte) byte {
 	return (chk - 0x19) & 0xff
 }
 
-func Make(file []byte) CheckSum {
+func MakeCheckSum(file []byte) CheckSum {
 	cs := CheckSum{Valid: false, Rom: file[0xBD], Out: 0x00}
 
 	cs.Out = computeCheckSum(file)
@@ -26,7 +24,7 @@ func Make(file []byte) CheckSum {
 	return cs
 }
 
-func MakeByte(header []byte) byte {
+func MakeCheckSumByte(header []byte) byte {
 	return computeCheckSum(header)
 
 }
@@ -34,9 +32,9 @@ func MakeByte(header []byte) byte {
 func (c CheckSum) Print(depth int) {
 	subDepth := depth + 1
 
-	printer.PrintHdrGroupName("checksum", depth)
+	PrintHdrGroupName("checksum", depth)
 
-	printer.PrintHdrBoolean("valid", c.Valid, subDepth)
-	printer.PrintHdrHexa("rom", c.Rom, subDepth)
-	printer.PrintHdrHexa("out", c.Out, subDepth)
+	PrintHdrBoolean("valid", c.Valid, subDepth)
+	PrintHdrHexa("rom", c.Rom, subDepth)
+	PrintHdrHexa("out", c.Out, subDepth)
 }

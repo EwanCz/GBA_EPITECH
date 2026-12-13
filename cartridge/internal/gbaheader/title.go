@@ -1,31 +1,29 @@
-package title
+package gbaheader
 
-import "cartridge/hdr/printer"
-
-var Size int = 12
+var TitleSize int = 12
 
 type GameTitle struct {
 	Value string
 }
 
-func Make(title []byte) GameTitle {
+func MakeGameTitle(title []byte) GameTitle {
 	return GameTitle{Value: string(title)}
 }
 
 func (t *GameTitle) Print(depth int) {
-	printer.PrintHdrString("game_title", t.Value, depth)
+	PrintHdrString("game_title", t.Value, depth)
 }
 
 func (t *GameTitle) Gen() []byte {
-	bytes := make([]byte, Size)
+	bytes := make([]byte, TitleSize)
 	valSize := len(t.Value)
 	i := 0
 
-	for ; i < Size && i < valSize; i++ {
+	for ; i < TitleSize && i < valSize; i++ {
 		bytes[i] = t.Value[i]
 	}
 
-	for ; i < Size; i++ {
+	for ; i < TitleSize; i++ {
 		bytes[i] = 0x00
 	}
 
