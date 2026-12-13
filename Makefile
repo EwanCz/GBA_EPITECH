@@ -17,8 +17,8 @@ sdk:
 
 
 gba: sdk
-	@cd ./rom/; make
-	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b ./rom/project.bin
+	@cd ./rom/; zig build -Drelease
+	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b ./rom/zig-out/bin/game.bin
 
 # Emulator
 $(EMULATOR_BIN):
@@ -33,7 +33,6 @@ run: $(GBA_FILE) $(EMULATOR_BIN)
 
 clean:
 	@rm -f $(GBA_FILE)
-	@cd ./rom; make fclean
 	@echo "tmp file cleaned"
 
 fclean: clean

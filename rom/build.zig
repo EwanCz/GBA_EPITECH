@@ -43,22 +43,28 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("src/main.zig"),
             .target = target,
             .optimize = optimize,
+            .unwind_tables = .none,
+            .strip = false,
             .imports = &.{.{ .name = "gba", .module = gba_impl }},
         }),
     });
 
-    // elf file
-    b.installArtifact(exe);
-
     // Link zig to linker and bootstrap
+    exe.entry = .{ .symbol_name = "_bootstrap" };
     exe.root_module.addAssemblyFile(b.path("bootstrap.S"));
     exe.setLinkerScript(b.path("gba.ld"));
     exe.link_gc_sections = true;
 
-    // make gba
+    // make bin file
     const rom = exe.addObjCopy(.{ .format = .binary });
     const install_rom = b.addInstallBinFile(rom.getOutput(), "game.bin");
     b.getInstallStep().dependOn(&install_rom.step);
+
+    // make map file
+    const map = b.addSystemCommand(&.{ "arm-none-eabi-objdump", "-h", "-t", "-C" });
+    map.addArtifactArg(exe);
+    const install_map = b.addInstallBinFile(map.captureStdOut(.{}), "game.map");
+    b.getInstallStep().dependOn(&install_map.step);
 
     // check build
     const check = b.step("check", "Check if foo compiles");
