@@ -7,7 +7,51 @@ const GBA_LIB = struct {
     lib: *builder.Step.Compile,
 };
 
+fn addFont(b: *std.Build, gba: GBA_LIB) void {
+    std.debug.print("Implementing .c font file", .{});
+    const io = b.graph.io;
+    const alloc = b.allocator;
+
+    const font_path = b.root.join(alloc, "lib/fonts/") catch @panic("OOM");
+    var dir = font_path.root_dir.handle.openDir(io, font_path.sub_path, .{
+        .iterate = true,
+    }) catch |err| std.debug.panic("cannot open lib/fonts: {t}", .{err});
+    defer dir.close(io);
+
+    var c_files: std.ArrayList([]const u8) = .empty;
+    var zig_src: std.ArrayList(u8) = .empty;
+    zig_src.appendSlice(alloc, "const c = @import(\"c\");\n\n") catch @panic("OOM");
+
+    var it = dir.iterate();
+    while (it.next(io) catch |err| std.debug.panic("listing lib/fonts: {t}", .{err})) |entry| {
+        if (entry.kind != .file or !std.mem.endsWith(u8, entry.name, ".c")) continue;
+        const stem = entry.name[0 .. entry.name.len - 2]; // "mono.c" -> "mono"
+
+        c_files.append(alloc, b.graph.dupeString(entry.name)) catch @panic("OOM");
+        zig_src.appendSlice(alloc, b.fmt(
+            "extern const font_{s}: c.gba_font_t;\npub const {s} = &font_{s};\n",
+            .{ stem, stem, stem },
+        )) catch @panic("OOM");
+    }
+
+    gba.impl.addIncludePath(b.path("include"));
+    gba.impl.addCSourceFiles(.{
+        .root = b.path("lib/fonts"),
+        .files = c_files.items,
+        .flags = &.{"-std=c11"},
+    });
+
+    const wf = b.addWriteFiles();
+    const fonts_mod = b.createModule(.{
+        .root_source_file = wf.add("fonts.zig", zig_src.items),
+        .imports = &.{.{ .name = "c", .module = gba.def }},
+    });
+    gba.impl.addImport("fonts", fonts_mod);
+}
+
 fn buildGBALib(target: builder.ResolvedTarget, optimize: std.builtin.Optimize, b: *std.Build) GBA_LIB {
+    std.debug.print("Build GBA library", .{});
+
     var gba = GBA_LIB{ .def = undefined, .impl = undefined, .lib = undefined };
 
     const header = b.addTranslateC(.{ .optimize = optimize, .link_libc = false, .target = target, .root_source_file = b.path("include/gba.h") });
@@ -20,6 +64,7 @@ fn buildGBALib(target: builder.ResolvedTarget, optimize: std.builtin.Optimize, b
         .optimize = optimize,
         .imports = &.{.{ .name = "c", .module = gba.def }},
     });
+    addFont(b, gba);
 
     // lib creation for impl check
     gba.lib = b.addLibrary(.{
@@ -37,6 +82,7 @@ fn buildGBALib(target: builder.ResolvedTarget, optimize: std.builtin.Optimize, b
 
     b.installArtifact(gba.lib);
 
+    std.debug.print("GBA library Built", .{});
     return gba;
 }
 
