@@ -1,6 +1,6 @@
 package gbaheader
 
-var fixed byte = 0x96
+const fixed byte = 0x96
 
 type FixedValue struct {
 	Valid bool

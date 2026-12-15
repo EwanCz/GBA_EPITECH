@@ -16,6 +16,7 @@ func CreateCartridge() (cli.Command, error) {
 		commands.MakeHdr,
 		commands.MakeBuild,
 		commands.MakeEmu,
+		commands.MakeConv,
 	}
 	if err := cmd.AddSubsFromFactory(factories); err != nil {
 		return cmd, err

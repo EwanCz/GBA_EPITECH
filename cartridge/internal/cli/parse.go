@@ -22,6 +22,10 @@ func Parse(args []string, options []Option) ([]string, error) {
 	i := 0
 
 	for ; i < args_len && strings.HasPrefix(args[i], "-"); i++ {
+		if args[i] == "--" {
+			i++
+			break
+		}
 		pos, valid := validOption(args[i], options)
 		if !valid {
 			return nil, errors.New("Option " + args[i] + " do not exist")
