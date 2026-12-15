@@ -5,10 +5,10 @@ import (
 	"cartridge/internal/convertion/font"
 	"errors"
 	"fmt"
+	"path/filepath"
 )
 
 func conv(options []cli.Option, args []string) error {
-	fmt.Println(args)
 	if len(args) != 1 {
 		return errors.New("conv take only one ASSET_PATH as arguments")
 	}
@@ -27,13 +27,10 @@ func conv(options []cli.Option, args []string) error {
 			Width:  []uint8{},
 			Height: 0x00,
 		}
-		fmt.Println(fontConfig.Path)
 		if err := font.ParseFileFont(fontConfig, &cFile); err != nil {
 			return err
 		}
-
-		fmt.Println("after")
-		if err := font.CreateCFile(output, &cFile); err != nil {
+		if err := font.CreateCFile(filepath.Join(output, fontConfig.Output), &cFile); err != nil {
 			return err
 		}
 	}
@@ -41,7 +38,7 @@ func conv(options []cli.Option, args []string) error {
 }
 
 func MakeConv() (cli.Command, error) {
-	output, outErr := cli.MkOpt("output", "generated C file [required]", cli.MkOptParam(true, "PATH"))
+	output, outErr := cli.MkOpt("output", "folder out for fonts [required]", cli.MkOptParam(true, "PATH"))
 
 	if err := errors.Join(outErr); err != nil {
 		return cli.Command{}, fmt.Errorf("%w in Conv", err)

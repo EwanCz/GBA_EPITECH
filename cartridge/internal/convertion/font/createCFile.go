@@ -6,8 +6,6 @@ import (
 	"strings"
 )
 
-const fontFolder string = "rom/lib/fonts/"
-
 func genFontVar(prop bool, list []uint8, name string) string {
 	if prop {
 		hex := strings.ReplaceAll(fmt.Sprintf("% #x", list), " ", ", ")
@@ -47,6 +45,5 @@ func genCFile(cFile *CStructureConfig) string {
 }
 
 func CreateCFile(filename string, cFile *CStructureConfig) error {
-	path := fontFolder + filename
-	return os.WriteFile(path, []byte(genCFile(cFile)), 0o644)
+	return os.WriteFile(filename, []byte(genCFile(cFile)), 0o644)
 }

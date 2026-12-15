@@ -9,6 +9,7 @@ import (
 
 type FontConfig struct {
 	Path         string   `toml:"path"`
+	Output       string   `toml:"output"`
 	GlyphSize    []int    `toml:"glyph_size"`
 	GlyphPadding int      `toml:"glyph_padding"`
 	Proportional bool     `toml:"proportional"`

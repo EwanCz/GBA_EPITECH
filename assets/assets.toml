@@ -1,5 +1,6 @@
 [font.test]
 path = "./font16x6.png"
+output = "test.c"
 glyph_size = [16, 6]
 glyph_padding = 1
 proportional = false
