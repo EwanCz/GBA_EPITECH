@@ -8,9 +8,10 @@ const GBA_LIB = struct {
 };
 
 fn addFont(b: *std.Build, gba: GBA_LIB) void {
-    std.debug.print("Implementing .c font file", .{});
     const io = b.graph.io;
     const alloc = b.allocator;
+
+    b.dependOnDirectoryContents(b.path("./lib/fonts/"));
 
     const font_path = b.root.join(alloc, "lib/fonts/") catch @panic("OOM");
     var dir = font_path.root_dir.handle.openDir(io, font_path.sub_path, .{
@@ -21,6 +22,11 @@ fn addFont(b: *std.Build, gba: GBA_LIB) void {
     var c_files: std.ArrayList([]const u8) = .empty;
     var zig_src: std.ArrayList(u8) = .empty;
     zig_src.appendSlice(alloc, "const c = @import(\"c\");\n\n") catch @panic("OOM");
+
+    zig_src.appendSlice(alloc, b.fmt(
+        "pub const font_type = c.gba_font_t;\n\n",
+        .{},
+    )) catch @panic("OOM");
 
     var it = dir.iterate();
     while (it.next(io) catch |err| std.debug.panic("listing lib/fonts: {t}", .{err})) |entry| {
@@ -50,8 +56,6 @@ fn addFont(b: *std.Build, gba: GBA_LIB) void {
 }
 
 fn buildGBALib(target: builder.ResolvedTarget, optimize: std.builtin.Optimize, b: *std.Build) GBA_LIB {
-    std.debug.print("Build GBA library", .{});
-
     var gba = GBA_LIB{ .def = undefined, .impl = undefined, .lib = undefined };
 
     const header = b.addTranslateC(.{ .optimize = optimize, .link_libc = false, .target = target, .root_source_file = b.path("include/gba.h") });
@@ -82,7 +86,6 @@ fn buildGBALib(target: builder.ResolvedTarget, optimize: std.builtin.Optimize, b
 
     b.installArtifact(gba.lib);
 
-    std.debug.print("GBA library Built", .{});
     return gba;
 }
 
@@ -134,4 +137,9 @@ pub fn build(b: *std.Build) void {
     const check = b.step("check", "Check if foo compiles");
     check.dependOn(&exe.step);
     check.dependOn(&gba.lib.step);
+
+    // test
+    const t = b.addTest(.{ .root_module = gba.impl });
+    const run_t = b.addRunArtifact(t);
+    b.step("test", "run tests").dependOn(&run_t.step);
 }

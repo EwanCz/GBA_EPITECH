@@ -1,6 +1,6 @@
-[font.test]
+[font.normal]
 path = "./font16x6.png"
-output = "test.c"
+output = "normal.c"
 glyph_size = [16, 6]
 glyph_padding = 1
 proportional = false

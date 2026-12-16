@@ -15,10 +15,12 @@ sdk:
 	@go build -C cartridge -o $(CARTRIDGE)
 	@mv ./cartridge/$(CARTRIDGE) ./$(CARTRIDGE)
 
-
 gba: sdk
 	@cd ./rom/; zig build -Drelease
 	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b ./rom/zig-out/bin/game.bin
+
+fonts: sdk
+	./sdk conv -o rom/lib/fonts/ -- assets/assets.toml
 
 # Emulator
 $(EMULATOR_BIN):
@@ -28,7 +30,7 @@ $(EMULATOR_BIN):
 	@cp $(EMULATOR_DIR)/target/release/ayydbg ./$(EMULATOR_BIN)
 
 # Project
-run: $(GBA_FILE) $(EMULATOR_BIN)
+run: gba $(EMULATOR_BIN)
 	@./$(EMULATOR_BIN) --rom ./$(GBA_FILE)
 
 clean:

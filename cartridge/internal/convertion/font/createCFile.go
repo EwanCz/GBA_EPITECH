@@ -25,7 +25,7 @@ func genCFile(cFile *CStructureConfig) string {
 	b.WriteString(genFontVar(true, cFile.Bitmap, bitmapName))
 	b.WriteString(genFontVar(cFile.Proportional, cFile.Width, widthsName))
 
-	fmt.Fprintf(&b, "\nconst gba_font_t %s = {\n", cFile.Name)
+	fmt.Fprintf(&b, "\nconst gba_font_t font_%s = {\n", cFile.Name)
 	fmt.Fprintf(&b, "\t.proportional = %t,\n", cFile.Proportional)
 	fmt.Fprintf(&b, "\t.name = \"%s\",\n", cFile.Name)
 	fmt.Fprintf(&b, "\t.ascii_s = %d,\n", cFile.Ascii[0])
