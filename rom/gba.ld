@@ -28,5 +28,9 @@ SECTIONS {
  .rodata : {
 	 KEEP(*(.rodata));
  } > rom
+ _end_rom = .;
 
+ __TEXT_SIZE = SIZEOF(.text);
+ __RODATA_SIZE = SIZEOF(.rodata);
+ __ROM_SIZE = _end_rom - ORIGIN(rom);
 }

@@ -1,6 +1,6 @@
 const c = @import("c");
-const SCREEN_X: u16 = c.D_WIDTH;
-const SCREEN_Y: u16 = c.D_HEIGHT;
+pub const SCREEN_X: u16 = c.D_WIDTH;
+pub const SCREEN_Y: u16 = c.D_HEIGHT;
 
 const SCREEN_PTR: [*]u16 = @ptrCast(c.HW_VRAM_ADDR);
 
