@@ -7,6 +7,7 @@ pub const VALIGN_LEFT = c.DTEXT_VALIGN_LEFT;
 pub const VALIGN_CENTER = c.DTEXT_VALIGN_CENTER;
 
 const color = @import("../color.zig");
+const fmt = @import("format.zig");
 const opt = @import("text_opt.zig");
 pub const dtext_opt = opt.dtext_opt;
 
@@ -16,32 +17,51 @@ pub fn dtext(x: u16, y: u16, fg: u16, text: [*:0]const u8) callconv(.c) void {
 
 pub fn dprint_opt(
     x: u16,
-    y: u16, // Coordinates of the anchor of the rendered string
+    y: u16,
     fg: u16,
-    bg: u16, // Text color and background color
-    halign: u16, // Where x should be relative to the rendered string
-    valign: u16, // Where y should be relative to the rendered string
-    format: [*:0]const u8, // Printf-like format string to display
-    ..., // Potential variadic arguments
+    bg: u16,
+    halign: u16,
+    valign: u16,
+    format: [*:0]const u8,
+    ...,
 ) callconv(.c) void {
-    _ = x;
-    _ = y;
-    _ = fg;
-    _ = bg;
-    _ = halign;
-    _ = valign;
-    _ = format;
+    var buffer: [fmt.buffer_size:0]u8 = undefined;
+    var list = @cVaStart();
+    defer @cVaEnd(&list);
+
+    fmt.fmt(&list, format, &buffer) catch return;
+
+    opt.dtext_opt(
+        x,
+        y,
+        fg,
+        bg,
+        halign,
+        valign,
+        buffer[0..],
+    );
 }
 
 pub fn dprint(x: u16, y: u16, fg: u16, format: [*:0]const u8, ...) callconv(.c) void {
-    _ = x;
-    _ = y;
-    _ = fg;
-    _ = format;
+    var buffer: [fmt.buffer_size:0]u8 = undefined;
+    var list = @cVaStart();
+    defer @cVaEnd(&list);
+
+    fmt.fmt(&list, format, &buffer) catch return;
+
+    opt.dtext_opt(
+        x,
+        y,
+        fg,
+        color.none,
+        HALIGN_TOP,
+        VALIGN_LEFT,
+        buffer[0..],
+    );
 }
 
 pub fn dtext_size(
-    width: [*]c_int, // Rendered width
+    width: [*]u16, // Rendered width
     height: [*]u16, // Rendered height
     str: [*:0]const u8, // String to display
 ) callconv(.c) void {

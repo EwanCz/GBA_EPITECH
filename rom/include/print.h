@@ -43,7 +43,7 @@ extern void dprint(u16 x, u16 y, u16 fg, char const *format, ...);
 /* dtext_size(): Get the width and height of rendered text
  This function computes the size that the given string would take up if
  rendered */
-extern void dtext_size(int *width,      // Rendered width
+extern void dtext_size(u16 *width,      // Rendered width
                        u16 *height,     // Rendered height
                        char const *str  // String to display
 );
