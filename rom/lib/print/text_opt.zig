@@ -23,15 +23,15 @@ fn getStartPosition(
 ) printErr!void {
     const pixelW = size.getStringWidth(str, font) catch return printErr.InvalidCharacter;
     switch (halign) {
-        c.DTEXT_HALIGN_BOTTOM => state.x -= font.height,
-        c.DTEXT_HALIGN_MIDDLE => state.x -= @divTrunc(font.height, 2),
+        c.DTEXT_HALIGN_BOTTOM => state.y -= font.height,
+        c.DTEXT_HALIGN_MIDDLE => state.y -= @divTrunc(font.height, 2),
         c.DTEXT_HALIGN_TOP => {},
         else => return printErr.HAlignNotExist,
     }
     switch (valign) {
         c.DTEXT_VALIGN_LEFT => {},
-        c.DTEXT_VALIGN_CENTER => state.y -= @divTrunc(pixelW, 2),
-        c.DTEXT_VALIGN_RIGHT => state.y -= pixelW,
+        c.DTEXT_VALIGN_CENTER => state.x -= @divTrunc(pixelW, 2),
+        c.DTEXT_VALIGN_RIGHT => state.x -= pixelW,
         else => return printErr.VAlignNotExist,
     }
 }
