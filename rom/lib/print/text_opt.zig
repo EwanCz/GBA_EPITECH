@@ -1,5 +1,3 @@
-const std = @import("std");
-
 const c = @import("c");
 const f = @import("fonts");
 const font = f.mono;
@@ -78,7 +76,9 @@ fn printCharacter(char: []const u8, state: *const printState, width: u8) void {
             if (is_set) {
                 screen.dpixel(f_x, @intCast(y), state.fg);
             } else {
-                screen.dpixel(f_x, @intCast(y), state.bg);
+                if (state.bg != color.none) {
+                    screen.dpixel(f_x, @intCast(y), state.bg);
+                }
             }
         }
         y += 1;

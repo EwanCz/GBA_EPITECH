@@ -23,7 +23,7 @@ extern void dtext_opt(
     char const *str  // String to display
 );
 /* dtext(): Simple version of dtext_opt() with defaults
- Calls dtext_opt() with bg=C_NONE, halign=DTEXT_LEFT and valign=DTEXT_TOP. */
+ Calls dtext_opt() with bg=C_NONE, valign=DTEXT_LEFT and halign=DTEXT_TOP. */
 extern void dtext(u16 x, u16 y, color_t fg, char const *text);
 /* dprint_opt(): Display a formatted string
  This function is exactly like dtext_opt(), but accepts printf-like formats with

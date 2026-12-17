@@ -6,14 +6,12 @@ pub const VALIGN_RIGHT = c.DTEXT_VALIGN_RIGHT;
 pub const VALIGN_LEFT = c.DTEXT_VALIGN_LEFT;
 pub const VALIGN_CENTER = c.DTEXT_VALIGN_CENTER;
 
+const color = @import("../color.zig");
 const opt = @import("text_opt.zig");
 pub const dtext_opt = opt.dtext_opt;
 
 pub fn dtext(x: u16, y: u16, fg: u16, text: [*:0]const u8) callconv(.c) void {
-    _ = x;
-    _ = y;
-    _ = fg;
-    _ = text;
+    opt.dtext_opt(x, y, fg, color.none, HALIGN_TOP, VALIGN_LEFT, text);
 }
 
 pub fn dprint_opt(
