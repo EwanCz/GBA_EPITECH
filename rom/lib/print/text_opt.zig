@@ -4,6 +4,7 @@ const font = f.mono;
 
 const color = @import("../color.zig");
 const screen = @import("../screen.zig");
+const size = @import("size.zig");
 
 const printErr = error{ InvalidCharacter, HAlignNotExist, VAlignNotExist };
 
@@ -14,38 +15,13 @@ const printState = struct {
     bg: u16,
 };
 
-fn strlen(str: [*:0]const u8) u16 {
-    var i: usize = 0;
-
-    while (str[i] != 0) : (i += 1) {}
-
-    return @intCast(i);
-}
-
-fn getStringWidth(str: [*:0]const u8) printErr!u16 {
-    const len = strlen(str);
-    if (!font.proportional) {
-        return font.width[0] * len + len;
-    }
-    var size: usize = 0;
-    var i: u32 = 0;
-    while (str[i] != 0) : (i += 1) {
-        const char = str[i];
-        if (char < font.ascii_s or char > font.ascii_e) {
-            return printErr.InvalidCharacter;
-        }
-        size += font.width[char - font.ascii_s];
-    }
-    return @intCast(size);
-}
-
 fn getStartPosition(
     valign: i32,
     halign: i32,
     str: [*:0]const u8,
     state: *printState,
 ) printErr!void {
-    const pixelW = try getStringWidth(str);
+    const pixelW = size.getStringWidth(str, font) catch return printErr.InvalidCharacter;
     switch (halign) {
         c.DTEXT_HALIGN_BOTTOM => state.x -= font.height,
         c.DTEXT_HALIGN_MIDDLE => state.x -= @divTrunc(font.height, 2),

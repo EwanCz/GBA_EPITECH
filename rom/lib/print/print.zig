@@ -7,12 +7,12 @@ pub const VALIGN_LEFT = c.DTEXT_VALIGN_LEFT;
 pub const VALIGN_CENTER = c.DTEXT_VALIGN_CENTER;
 
 const color = @import("../color.zig");
+pub const dtext_opt = @import("text_opt.zig").dtext_opt;
 const fmt = @import("format.zig");
-const opt = @import("text_opt.zig");
-pub const dtext_opt = opt.dtext_opt;
+const getWidth = @import("size.zig").getStringWidth;
 
 pub fn dtext(x: u16, y: u16, fg: u16, text: [*:0]const u8) callconv(.c) void {
-    opt.dtext_opt(x, y, fg, color.none, HALIGN_TOP, VALIGN_LEFT, text);
+    dtext_opt(x, y, fg, color.none, HALIGN_TOP, VALIGN_LEFT, text);
 }
 
 pub fn dprint_opt(
@@ -31,7 +31,7 @@ pub fn dprint_opt(
 
     fmt.fmt(&list, format, &buffer) catch return;
 
-    opt.dtext_opt(
+    dtext_opt(
         x,
         y,
         fg,
@@ -49,7 +49,7 @@ pub fn dprint(x: u16, y: u16, fg: u16, format: [*:0]const u8, ...) callconv(.c) 
 
     fmt.fmt(&list, format, &buffer) catch return;
 
-    opt.dtext_opt(
+    dtext_opt(
         x,
         y,
         fg,
@@ -61,22 +61,29 @@ pub fn dprint(x: u16, y: u16, fg: u16, format: [*:0]const u8, ...) callconv(.c) 
 }
 
 pub fn dtext_size(
-    width: [*]u16, // Rendered width
-    height: [*]u16, // Rendered height
-    str: [*:0]const u8, // String to display
+    width: [*]u16,
+    height: [*]u16,
+    str: [*:0]const u8,
 ) callconv(.c) void {
-    _ = width;
-    _ = height;
-    _ = str;
+    const f = @import("fonts").mono;
+
+    width[0] = getWidth(str, f) catch return;
+    height[0] = f.height;
 }
 
 pub fn dprint_size(
-    width: [*]u16, // Rendered width
-    height: [*]u16, // Rendered height
-    format: [*:0]const u8, // Printf-like format string to display
-    ..., // Potential variadic arguments
+    width: [*]u16,
+    height: [*]u16,
+    format: [*:0]const u8,
+    ...,
 ) callconv(.c) void {
-    _ = width;
-    _ = height;
-    _ = format;
+    var buffer: [fmt.buffer_size:0]u8 = undefined;
+    var list = @cVaStart();
+    defer @cVaEnd(&list);
+
+    fmt.fmt(&list, format, &buffer) catch return;
+    const f = @import("fonts").mono;
+
+    width[0] = getWidth(buffer[0..], f) catch return;
+    height[0] = f.height;
 }
