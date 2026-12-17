@@ -1,7 +1,16 @@
-[font.normal]
+[font.mono]
 path = "./font16x6.png"
-output = "normal.c"
+output = "mono.c"
 glyph_size = [16, 6]
 glyph_padding = 1
 proportional = false
-ascii = [32, 255]
+ascii = [32, 127]
+
+
+[font.prop]
+path = "./font16x6.png"
+output = "prop.c"
+glyph_size = [16, 6]
+glyph_padding = 1
+proportional = true
+ascii = [32, 127]
