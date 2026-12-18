@@ -3,5 +3,10 @@
     .version = "0.0.1",
     .minimum_zig_version = "0.17.1",
     .paths = .{""},
+    .dependencies = .{
+        .romLib = .{
+            .path = "./romLib/",
+        },
+    },
     .fingerprint = 0x79520fa11cac8781,
 }
