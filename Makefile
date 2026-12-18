@@ -20,7 +20,7 @@ gba: sdk
 	@./$(CARTRIDGE) hdr gen -o $(GBA_FILE) -b ./rom/zig-out/bin/game.bin
 
 fonts: sdk
-	./sdk conv -o rom/lib/fonts/ -- assets/assets.toml
+	./sdk conv -o ./rom/romLib/src/fonts/ -- assets/assets.toml
 
 # Emulator
 $(EMULATOR_BIN):
